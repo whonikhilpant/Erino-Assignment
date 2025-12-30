@@ -69,15 +69,20 @@ export default function TaskForm({ open, onClose, onSubmit, existingTitles, init
 
   const handleSubmit = () => {
     const safeTime = typeof timeTaken === 'number' && timeTaken > 0 ? timeTaken : 1; // auto-correct
-    const payload: Omit<Task, 'id'> & { id?: string } = {
+    const basePayload = {
       title: title.trim(),
       revenue: typeof revenue === 'number' ? revenue : 0,
       timeTaken: safeTime,
       priority: ((priority || 'Medium') as Priority),
       status: ((status || 'Todo') as Status),
       notes: notes.trim() || undefined,
-      ...(initial ? { id: initial.id } : {}),
     };
+    
+    // For edits, include all Task fields; for new tasks, provide placeholder values (addTask will override them)
+    const payload: Omit<Task, 'id'> & { id?: string } = initial
+      ? { ...basePayload, id: initial.id, createdAt: initial.createdAt, completedAt: initial.completedAt }
+      : { ...basePayload, createdAt: new Date().toISOString(), completedAt: undefined };
+    
     onSubmit(payload);
     onClose();
   };
